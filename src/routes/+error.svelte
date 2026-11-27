@@ -13,7 +13,7 @@
 </svelte:head>
 
 <main
-	class="min-h-screen bg-[#080808] text-white flex flex-col items-center justify-between p-8 selection:bg-[#16e16e] selection:text-black font-['Funnel_Display']"
+	class="min-h-screen bg-[#000] text-white flex flex-col items-center justify-between p-8 selection:bg-[#16e16e] selection:text-black font-['Funnel_Display']"
 >
 	<div
 		class="flex flex-col items-center justify-center my-auto w-full max-w-xl mx-auto px-4 text-center"
