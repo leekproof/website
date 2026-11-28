@@ -1,20 +1,21 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { fly } from 'svelte/transition';
+	import { fade } from 'svelte/transition';
 
 	const quotes = [
-		'im a developer',
-		'aka a goofy guy',
-		'weeeeeeeeeeeeee',
-		'knock knock.',
-		'tech neeeerd',
-		'404: quote not found',
-		'this is a quote',
-		'this is another quote',
-		'i give up',
-		'2+2 = 5',
-		'FEDORA LINUX user ☝️🤓',
-		'i dont know how to code help'
+		'im a developer ',
+		'aka a goofy guy ',
+		'weeeeeeeeeeeeee ',
+		'knock knock. ',
+		'tech neeeerd ',
+		'404: quote not found ',
+		'this is a quote ',
+		'this is another quote ',
+		'i give up ',
+		'2+2 = 5 ',
+		'FEDORA LINUX user ☝️🤓 ',
+		'i dont know how to code help ',
+		"I'd just like to interject for a moment. What you're refering to as Linux, is in fact, GNU/Linux, or as I've recently taken to calling it, GNU plus Linux. Linux is not an operating system unto itself, but rather another free component of a fully functioning GNU system made useful by the GNU corelibs, shell utilities and vital system components comprising a full OS as defined by POSIX."
 	];
 
 	let quote = $state(quotes[0]);
@@ -76,7 +77,14 @@
 				return { x: x + vx * scale, y: y + vy * scale };
 			}
 
-			const start = boundary(cx, cy, centre.width, centre.height, dx / length, dy / length);
+			const start = boundary(
+				cx,
+				cy,
+				centre.width * 0.9,
+				centre.height * 0.45,
+				dx / length,
+				dy / length
+			);
 			const end = boundary(bx, by, rect.width, rect.height, -dx / length, -dy / length);
 
 			const vx = end.x - start.x;
@@ -238,20 +246,22 @@
 		{/each}
 	</svg>
 
+	<div class="quote-background" aria-hidden="true">
+		{#key quote}
+			<div class="quote-wall" transition:fade={{ duration: 500 }}>
+				{#each Array(500) as _}
+					<span>{quote} </span>
+				{/each}
+			</div>
+		{/key}
+	</div>
+
 	<div class="identity" bind:this={identity}>
-		<div class="hi">hi, im</div>
 		<img
 			class="transition-transform duration-300 hover:scale-[1.05]"
 			alt="manik sharma"
 			src="logotype.png"
 		/>
-		<div class="quote">
-			{#key quote}
-				<span transition:fly={{ y: 12, duration: 300 }}>
-					{quote}
-				</span>
-			{/key}
-		</div>
 	</div>
 
 	<a
@@ -404,6 +414,25 @@
 		background: #000;
 	}
 
+	.quote-background {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	.quote-wall {
+		font-family: monospace;
+		font-weight: 900;
+		font-size: 3rem;
+		opacity: 0.2;
+		color: #ff69b4;
+		white-space: normal;
+		word-break: break-all;
+		line-height: 1.5;
+	}
+
 	.ropes {
 		position: absolute;
 		inset: 0;
@@ -446,7 +475,7 @@
 		left: 50%;
 		top: 50%;
 		transform: translate(-50%, -50%);
-		width: 250px;
+		width: 450px;
 		text-align: center;
 		z-index: 3;
 	}
@@ -549,26 +578,26 @@
 	}
 
 	.about {
-		left: 15.5%;
-		top: 18.2%;
+		left: 20%;
+		top: 15%;
 	}
 	.projects {
-		left: 65.8%;
-		top: 24.2%;
+		left: 67%;
+		top: 15%;
 	}
 	.blog {
-		left: 27.4%;
-		top: 67.5%;
+		left: 20%;
+		top: 70%;
 	}
 	.sillies {
-		left: 68.3%;
-		top: 65.8%;
+		left: 70%;
+		top: 70%;
 	}
 
 	.song-orbit {
 		position: absolute;
-		left: 1%;
-		top: 75.5%;
+		left: 0%;
+		top: 80%;
 		z-index: 4;
 		animation: wonky-orbit 19s ease-in-out infinite;
 	}
