@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
 	import Cursor from '$lib/Cursor.svelte';
+	import OobeBackground from '$lib/components/OobeBackground.svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import inactiveFavicon from '$lib/assets/inactive.svg';
 	import { onMount } from 'svelte';
@@ -111,6 +112,7 @@
 <div
 	class="relative h-screen w-screen overflow-hidden bg-black font-['Funnel_Display'] text-white selection:bg-[#16e16e] selection:text-black"
 >
+	<OobeBackground visible={page.url.pathname !== '/'} />
 	<!-- LEFT MARQUEE -->
 	<aside
 		class="pointer-events-none fixed bottom-0 left-6 top-0 z-50 hidden w-12 flex-col items-center overflow-hidden border-x border-white/30 bg-black select-none md:flex"
