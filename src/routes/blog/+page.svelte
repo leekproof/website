@@ -80,6 +80,11 @@
 				class="text-[#16e16e] hover:underline transition-colors"
 				data-cursor="no notes for this one, pal.">aching.</a
 			>
+			<a
+				href="/posts/willitend.txt"
+				class="text-[#16e16e] hover:underline transition-colors"
+				data-cursor="no notes for this one either, pal.">whatdoido?</a
+			>
 		</div>
 		<p class="text-xs text-gray-400 pt-2">btw these may/may not remain .txt files</p>
 	</div>
