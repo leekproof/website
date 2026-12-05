@@ -75,6 +75,11 @@
 				data-cursor="also on my instagram. a fun lil comic strip. maybe ill make it a movie one day."
 				>be the light in someone else's darkness.</a
 			>
+			<a
+				href="/posts/aching.txt"
+				class="text-[#16e16e] hover:underline transition-colors"
+				data-cursor="no notes for this one, pal.">aching.</a
+			>
 		</div>
 		<p class="text-xs text-gray-400 pt-2">btw these may/may not remain .txt files</p>
 	</div>
