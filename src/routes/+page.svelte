@@ -136,6 +136,7 @@
 	let stageEl: HTMLElement;
 	let idleTimer: ReturnType<typeof setTimeout>;
 	let introTimer: ReturnType<typeof setTimeout>;
+	let projectInterval: ReturnType<typeof setInterval>;
 
 	const currentProject = $derived(projects[currentIndex]);
 
@@ -160,6 +161,11 @@
 	onMount(() => {
 		introTimer = setTimeout(() => {
 			loaded = true;
+
+			// 0.7s entrance + 5s stationary + 0.7s exit
+			projectInterval = setInterval(() => {
+				changeProject(currentIndex + 1);
+			}, 6400);
 		}, 1500);
 
 		const quoteInterval = setInterval(() => {
@@ -178,6 +184,7 @@
 			clearTimeout(idleTimer);
 			clearTimeout(wheelTimer);
 			clearInterval(quoteInterval);
+			clearInterval(projectInterval);
 		};
 	});
 
@@ -194,11 +201,7 @@
 
 		const target = event.target as HTMLElement;
 
-		if (
-			target.closest(
-				'.pagination, .project-topics, .logo, .top-nav, .song-widget, .socials, .bottom-quote'
-			)
-		) {
+		if (target.closest('.pagination, .logo, .top-nav, .song-widget, .socials, .bottom-quote')) {
 			return;
 		}
 
@@ -272,7 +275,6 @@
 		if (Math.abs(event.deltaY) < 10 || wheelLocked) return;
 
 		wheelLocked = true;
-
 		changeProject(currentIndex + (event.deltaY > 0 ? 1 : -1));
 
 		clearTimeout(wheelTimer);
@@ -347,6 +349,15 @@
 		<a href="/sillies">Sillies</a>
 	</nav>
 
+	<!-- PROJECT HEADING -->
+	<div class="project-heading" aria-live="polite" aria-atomic="true">
+		{#key currentIndex}
+			<div class="heading-content">
+				{currentProject.title}
+			</div>
+		{/key}
+	</div>
+
 	<!-- SONG -->
 	<div class="song-widget">
 		<a
@@ -390,11 +401,15 @@
 
 	<!-- PROJECT TOPICS -->
 	<div class="project-topics" aria-label="Project technologies and topics">
-		{#each currentProject.topics as topic}
-			<span class="topic-pill" style={`--topic-color:${topic.color}`}>
-				{topic.label}
-			</span>
-		{/each}
+		{#key currentIndex}
+			<div class="topics-content">
+				{#each currentProject.topics as topic}
+					<span class="topic-pill" style={`--topic-color:${topic.color}`}>
+						{topic.label}
+					</span>
+				{/each}
+			</div>
+		{/key}
 	</div>
 
 	<!-- PAGINATION -->
@@ -427,6 +442,15 @@
 			<span class="cursor-eyebrow">selected project ↗</span>
 			<span class="cursor-title">{currentProject.title}</span>
 			<span class="cursor-description">{currentProject.description}</span>
+
+			<span class="cursor-tags-label">TAGS:</span>
+			<span class="cursor-tags">
+				{#each currentProject.topics as topic}
+					<span class="cursor-tag" style={`--topic-color:${topic.color}`}>
+						{topic.label}
+					</span>
+				{/each}
+			</span>
 		</a>
 	{/if}
 
@@ -439,7 +463,7 @@
 	{#if fullscreen}
 		<div class="mobile-description">
 			{currentProject.description}
-			<a href={currentProject.href} target="_blank" rel="noreferrer">Explore ↗</a>
+			<a href={currentProject.href} target="_blank" rel="noreferrer"> Explore ↗ </a>
 			<button onclick={leaveMobileProject}>Close</button>
 		</div>
 	{/if}
@@ -665,7 +689,7 @@
 		display: flex;
 		gap: clamp(14px, 2.5vw, 36px);
 		align-items: center;
-		font-size: 11px;
+		font-size: 13px;
 		letter-spacing: 0.09em;
 		color: var(--cream);
 		transition:
@@ -679,13 +703,68 @@
 		transition: color 180ms ease;
 	}
 
-	.top-nav {
-		font-size: 13px;
-	}
-
 	.top-nav a:hover,
 	.socials a:hover {
 		color: var(--green);
+	}
+
+	/* PROJECT HEADING */
+
+	.project-heading {
+		position: absolute;
+		z-index: 12;
+		top: 16%;
+		right: 7%;
+		width: 55%;
+		height: 42px;
+		overflow: hidden;
+		text-align: right;
+		pointer-events: none;
+		transition:
+			opacity 350ms ease,
+			visibility 350ms ease;
+	}
+
+	.heading-content {
+		font-family: 'Funnel Display', sans-serif;
+		font-size: clamp(20px, 2.4vw, 34px);
+		font-weight: 600;
+		letter-spacing: -0.045em;
+		line-height: 42px;
+		color: var(--cream);
+		text-shadow: 0 2px 15px rgba(0, 0, 0, 0.35);
+		white-space: nowrap;
+	}
+
+	/* PROJECT TITLE ANIMATION */
+
+	.loaded .heading-content {
+		animation: title-cycle 6400ms both;
+	}
+
+	@keyframes title-cycle {
+		0% {
+			transform: translateX(120vw);
+			opacity: 0;
+			animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+
+		10.9375% {
+			transform: translateX(0);
+			opacity: 1;
+			animation-timing-function: linear;
+		}
+
+		89.0625% {
+			transform: translateX(0);
+			opacity: 1;
+			animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+		}
+
+		100% {
+			transform: translateX(-120vw);
+			opacity: 0;
+		}
 	}
 
 	/* SONG */
@@ -805,14 +884,21 @@
 		z-index: 10;
 		left: 6%;
 		bottom: 16%;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 7px;
-		max-width: 65%;
+		width: 65%;
+		height: 36px;
+		overflow: hidden;
 		transition:
 			opacity 350ms ease,
-			transform 500ms ease,
-			visibility 350ms;
+			visibility 350ms ease;
+	}
+
+	.topics-content {
+		position: absolute;
+		inset: 0 auto auto 0;
+		display: flex;
+		flex-wrap: nowrap;
+		gap: 7px;
+		width: max-content;
 	}
 
 	.topic-pill {
@@ -826,6 +912,37 @@
 		letter-spacing: 0.015em;
 		backdrop-filter: blur(8px);
 		white-space: nowrap;
+	}
+
+	/* PROJECT TOPIC ANIMATION */
+
+	.loaded .topics-content {
+		animation: topics-cycle 6400ms both;
+	}
+
+	@keyframes topics-cycle {
+		0% {
+			transform: translateX(-120vw);
+			opacity: 0;
+			animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+
+		10.9375% {
+			transform: translateX(0);
+			opacity: 1;
+			animation-timing-function: linear;
+		}
+
+		89.0625% {
+			transform: translateX(0);
+			opacity: 1;
+			animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
+		}
+
+		100% {
+			transform: translateX(120vw);
+			opacity: 0;
+		}
 	}
 
 	/* PAGINATION */
@@ -888,9 +1005,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		width: 250px;
+		width: 270px;
+		max-height: min(70vh, 500px);
+		overflow-y: auto;
 		padding: 16px;
-		background: rgba(0, 0, 0, 0.8);
+		background: rgba(0, 0, 0, 0.84);
 		border: 1px solid rgba(242, 236, 206, 0.22);
 		border-radius: 10px;
 		backdrop-filter: blur(15px);
@@ -921,6 +1040,31 @@
 		font-size: 12px;
 		line-height: 1.5;
 		color: rgba(242, 236, 206, 0.7);
+	}
+
+	.cursor-tags-label {
+		margin-top: 8px;
+		font-size: 10px;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		color: var(--cream);
+		opacity: 0.6;
+	}
+
+	.cursor-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.cursor-tag {
+		padding: 4px 8px;
+		border: 1px solid color-mix(in srgb, var(--topic-color) 55%, transparent);
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--topic-color) 12%, transparent);
+		color: var(--topic-color);
+		font-size: 10px;
+		line-height: 1.2;
 	}
 
 	@keyframes cursor-in {
@@ -957,13 +1101,14 @@
 		border-radius: 25px;
 	}
 
-	/* FULLSCREEN */
+	/* FULLSCREEN / HOVER */
 
 	.fullscreen .top-nav,
 	.fullscreen .song-widget,
 	.fullscreen .bottom-quote,
 	.fullscreen .socials,
 	.fullscreen .project-topics,
+	.fullscreen .project-heading,
 	.fullscreen .pagination {
 		opacity: 0;
 		visibility: hidden;
@@ -1004,6 +1149,7 @@
 			left: 3%;
 			width: 22%;
 		}
+
 		.top-nav {
 			top: 5%;
 			right: 4%;
@@ -1013,6 +1159,18 @@
 
 		.top-nav a:nth-child(n + 3) {
 			display: none;
+		}
+
+		.project-heading {
+			top: 14%;
+			right: 7%;
+			width: 55%;
+			height: 30px;
+		}
+
+		.heading-content {
+			font-size: 21px;
+			line-height: 30px;
 		}
 
 		.song-widget {
@@ -1038,11 +1196,6 @@
 			font-size: 9px;
 		}
 
-		.spotify-link {
-			width: 25px;
-			height: 25px;
-		}
-
 		.bottom-quote {
 			bottom: 10%;
 			width: 38%;
@@ -1066,8 +1219,8 @@
 			left: 7%;
 			right: 7%;
 			bottom: 20%;
-			max-width: 86%;
-			gap: 6px;
+			width: 86%;
+			height: 36px;
 		}
 
 		.topic-pill {
@@ -1145,6 +1298,7 @@
 		.fullscreen .bottom-quote,
 		.fullscreen .socials,
 		.fullscreen .project-topics,
+		.fullscreen .project-heading,
 		.fullscreen .pagination {
 			opacity: 0;
 			visibility: hidden;
@@ -1157,6 +1311,26 @@
 		*::after {
 			animation-duration: 0.01ms !important;
 			transition-duration: 0.01ms !important;
+		}
+	}
+
+	.pagination-divider {
+		color: counter-colors 1s ease-in-out infinite alternate;
+	}
+
+	.dots button.active {
+		width: 23px;
+		animation: counter-colors 1s ease-in-out infinite alternate;
+	}
+
+	@keyframes counter-colors {
+		from {
+			color: var(--green);
+			background: var(--green);
+		}
+		to {
+			color: var(--pink);
+			background: var(--pink);
 		}
 	}
 </style>
