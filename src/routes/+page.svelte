@@ -145,7 +145,8 @@
 		{ label: 'instagram', href: 'https://instagram.com/leek.proof' },
 		{ label: 'email', href: 'mailto:headhoncho@maniksharma.xyz' },
 		{ label: 'linkedin', href: 'https://linkedin.com/codewizardmanik' },
-		{ label: 'vncl', href: 'https://vncl.xyz' }
+		{ label: 'vncl', href: 'https://vncl.xyz' },
+		{ label: 'links', href: 'https://linkped.maniksharma.xyz' }
 	];
 
 	const song = {
