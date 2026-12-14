@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import './layout.css';
 	import Cursor from '$lib/Cursor.svelte';
 	import OobeBackground from '$lib/components/OobeBackground.svelte';
@@ -114,47 +115,48 @@
 >
 	<OobeBackground visible />
 	<!-- LEFT MARQUEE -->
-	<aside
-		class="pointer-events-none fixed bottom-0 left-6 top-0 z-50 hidden w-12 flex-col items-center overflow-hidden border-x border-white/30 bg-black select-none md:flex"
-	>
-		<div
-			class="absolute flex flex-col items-center whitespace-nowrap will-change-transform"
-			style="transform: translateY({leftOffset}px);"
+	{#if browser && localStorage.getItem('loaded') === 'true'}
+		<aside
+			class="pointer-events-none fixed bottom-0 left-6 top-0 z-50 hidden w-12 flex-col items-center overflow-hidden border-x border-white/30 bg-black select-none md:flex"
 		>
-			{#each Array(4) as _, i}
-				<div
-					class="flex flex-col items-center py-2 text-lg font-bold tracking-widest text-white md:text-xl [writing-mode:vertical-rl]"
-					class:pointer-events-auto={i === 0}
-					aria-hidden={i !== 0}
-					data-cursor={i === 0 ? 'hehe my website yes yes how grand' : undefined}
-				>
-					{marqueeText}
-				</div>
-			{/each}
-		</div>
-	</aside>
+			<div
+				class="absolute flex flex-col items-center whitespace-nowrap will-change-transform"
+				style="transform: translateY({leftOffset}px);"
+			>
+				{#each Array(4) as _, i}
+					<div
+						class="flex flex-col items-center py-2 text-lg font-bold tracking-widest text-white md:text-xl [writing-mode:vertical-rl]"
+						class:pointer-events-auto={i === 0}
+						aria-hidden={i !== 0}
+						data-cursor={i === 0 ? 'hehe my website yes yes how grand' : undefined}
+					>
+						{marqueeText}
+					</div>
+				{/each}
+			</div>
+		</aside>
 
-	<!-- RIGHT MARQUEE - FACING INWARD -->
-	<aside
-		class="pointer-events-none fixed bottom-0 right-6 top-0 z-50 hidden w-12 flex-col items-center overflow-hidden border-x border-white/30 bg-black select-none md:flex"
-	>
-		<div
-			class="absolute flex flex-col items-center whitespace-nowrap will-change-transform"
-			style="transform: translateY({rightOffset}px);"
+		<!-- RIGHT MARQUEE - FACING INWARD -->
+		<aside
+			class="pointer-events-none fixed bottom-0 right-6 top-0 z-50 hidden w-12 flex-col items-center overflow-hidden border-x border-white/30 bg-black select-none md:flex"
 		>
-			{#each Array(4) as _, i}
-				<div
-					class="flex flex-col items-center py-2 text-lg font-bold tracking-widest text-white md:text-xl [writing-mode:vertical-rl] rotate-180"
-					class:pointer-events-auto={i === 0}
-					aria-hidden={i !== 0}
-					data-cursor={i === 0 ? 'here too' : undefined}
-				>
-					{marqueeText}
-				</div>
-			{/each}
-		</div>
-	</aside>
-
+			<div
+				class="absolute flex flex-col items-center whitespace-nowrap will-change-transform"
+				style="transform: translateY({rightOffset}px);"
+			>
+				{#each Array(4) as _, i}
+					<div
+						class="flex flex-col items-center py-2 text-lg font-bold tracking-widest text-white md:text-xl [writing-mode:vertical-rl] rotate-180"
+						class:pointer-events-auto={i === 0}
+						aria-hidden={i !== 0}
+						data-cursor={i === 0 ? 'here too' : undefined}
+					>
+						{marqueeText}
+					</div>
+				{/each}
+			</div>
+		</aside>
+	{/if}
 	<Cursor />
 
 	<!-- PAGE CONTENT WRAPPER -->

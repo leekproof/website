@@ -159,9 +159,10 @@
 	};
 
 	onMount(() => {
+		localStorage.setItem('loaded', 'false');
 		introTimer = setTimeout(() => {
 			loaded = true;
-
+			localStorage.setItem('loaded', 'true');
 			// 0.7s entrance + 5s stationary + 0.7s exit
 			projectInterval = setInterval(() => {
 				changeProject(currentIndex + 1);
@@ -623,7 +624,7 @@
 	.intro {
 		position: absolute;
 		inset: 0;
-		z-index: 100;
+		z-index: 999;
 		display: grid;
 		place-items: center;
 		background: #000;
