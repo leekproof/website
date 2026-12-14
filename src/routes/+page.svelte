@@ -140,11 +140,11 @@
 	const currentProject = $derived(projects[currentIndex]);
 
 	const socials = [
-		{ label: 'github', href: 'https://github.com/' },
-		{ label: 'youtube', href: 'https://youtube.com/' },
-		{ label: 'instagram', href: 'https://instagram.com/' },
-		{ label: 'email', href: 'mailto:hello@example.com' },
-		{ label: 'linkedin', href: 'https://linkedin.com/' },
+		{ label: 'github', href: 'https://github.com/leekproof' },
+		{ label: 'youtube', href: 'https://youtube.com/@leekproof' },
+		{ label: 'instagram', href: 'https://instagram.com/leek.proof' },
+		{ label: 'email', href: 'mailto:headhoncho@maniksharma.xyz' },
+		{ label: 'linkedin', href: 'https://linkedin.com/codewizardmanik' },
 		{ label: 'vncl', href: 'https://vncl.xyz' }
 	];
 
