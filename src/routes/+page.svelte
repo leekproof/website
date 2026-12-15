@@ -35,7 +35,7 @@
 				{ label: 'Svelte', color: palette.green },
 				{ label: 'Team project', color: palette.teal },
 				{ label: 'Backend', color: palette.pink },
-				{ label: 'Property tech', color: palette.green }
+				{ label: 'TailwindCSS', color: palette.green }
 			]
 		},
 		{
@@ -53,15 +53,16 @@
 			]
 		},
 		{
-			title: 'bouncey!',
-			description: 'A physics ball game in python.',
-			image: '/projects/bouncey.png',
-			href: 'https://github.com/leekproof/bouncey',
+			title: 'GT Unfurling',
+			description:
+				'An event where we had to present how humanitarian and arts as a subject are seen "lesser" than STEM subjects. I made a website for this event using SvelteKit and Supabase and Firebase. It has a backend and an Admin Panel for displaying results.',
+			image: '/projects/gtunfurling.png',
+			href: 'https://github.com/leekproof/dcc_gt',
 			color: palette.green,
 			topics: [
-				{ label: 'Python', color: palette.green },
-				{ label: 'Physics', color: palette.teal },
-				{ label: 'Game', color: palette.pink }
+				{ label: 'SvelteKit', color: palette.green },
+				{ label: 'Supabase', color: palette.teal },
+				{ label: 'Firebase', color: palette.pink }
 			]
 		},
 		{
@@ -146,7 +147,7 @@
 		{ label: 'instagram', href: 'https://instagram.com/leek.proof' },
 		{ label: 'email', href: 'mailto:headhoncho@maniksharma.xyz' },
 		{ label: 'linkedin', href: 'https://linkedin.com/codewizardmanik' },
-		{ label: 'vncl', href: 'https://vncl.xyz' },
+		{ label: '""company""', href: 'https://vncl.xyz' },
 		{ label: 'links', href: 'https://linkped.maniksharma.xyz' }
 	];
 
@@ -330,7 +331,7 @@
 	</div>
 
 	<!-- LOGO -->
-	<a class="logo" href="/" aria-label="Home">
+	<a class="logo" href="/" aria-label="Home" data-cursor="My Logotype!!!">
 		<img src="/logotype.png" alt="Manik Sharma" />
 	</a>
 
@@ -344,10 +345,10 @@
 
 	<!-- NAVIGATION -->
 	<nav class="top-nav" aria-label="Main navigation">
-		<a href="/about">About</a>
-		<a href="/projects">Projects</a>
-		<a href="/blog">Blog</a>
-		<a href="/sillies">Sillies</a>
+		<a href="/about" data-cursor="About me">About</a>
+		<a href="/projects" data-cursor="Projects">Projects</a>
+		<a href="/blog" data-cursor="Blog (where i write)">Blog</a>
+		<a href="/sillies" data-cursor="Sillies (:3)">Sillies</a>
 	</nav>
 
 	<!-- PROJECT HEADING -->
@@ -367,6 +368,7 @@
 			target="_blank"
 			rel="noreferrer"
 			aria-label="Listen to Runaway on Spotify"
+			data-cursor="Listen to Runaway on Spotify"
 		>
 			<img class="song-cover" src={song.cover} alt="Runaway cover art" />
 		</a>
@@ -394,7 +396,7 @@
 	<!-- SOCIAL LINKS -->
 	<div class="socials">
 		{#each socials as social}
-			<a href={social.href} target="_blank" rel="noreferrer">
+			<a href={social.href} target="_blank" rel="noreferrer" data-cursor="my {social.label}">
 				{social.label}
 			</a>
 		{/each}
@@ -440,7 +442,7 @@
 			href={currentProject.href}
 			style={`left:${cursorX}px; top:${cursorY}px; --project-color:${currentProject.color}`}
 		>
-			<span class="cursor-eyebrow">selected project ↗</span>
+			<span class="cursor-eyebrow">click to go to github repo ↗</span>
 			<span class="cursor-title">{currentProject.title}</span>
 			<span class="cursor-description">{currentProject.description}</span>
 
