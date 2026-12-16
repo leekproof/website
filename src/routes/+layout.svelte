@@ -10,6 +10,8 @@
 
 	let { children } = $props();
 
+	let isExplorables = $derived(page.url.pathname.replace(/\/+$/, '') === '/explorables');
+
 	let timeout: ReturnType<typeof setTimeout>;
 
 	function updateFavicon() {
@@ -27,6 +29,8 @@
 	}
 
 	$effect(() => {
+		if (!browser) return;
+
 		updateFavicon();
 		document.addEventListener('visibilitychange', updateFavicon);
 
@@ -66,24 +70,26 @@
 		let animationFrameId: number;
 
 		function updateMarquee() {
-			if (isResetting) {
-				leftOffset += 6;
-				rightOffset += 6;
+			if (!isExplorables) {
+				if (isResetting) {
+					leftOffset += 6;
+					rightOffset += 6;
 
-				if (leftOffset >= 0 && rightOffset >= 0) {
-					leftOffset = 0;
-					rightOffset = 0;
+					if (leftOffset >= 0 && rightOffset >= 0) {
+						leftOffset = 0;
+						rightOffset = 0;
 
-					isResetting = false;
-					isPaused = true;
+						isResetting = false;
+						isPaused = true;
 
-					resetTimeout = setTimeout(() => {
-						isPaused = false;
-					}, 250);
+						resetTimeout = setTimeout(() => {
+							isPaused = false;
+						}, 250);
+					}
+				} else if (!isPaused) {
+					leftOffset -= 0.6;
+					rightOffset -= 0.6;
 				}
-			} else if (!isPaused) {
-				leftOffset -= 0.6;
-				rightOffset -= 0.6;
 			}
 
 			animationFrameId = requestAnimationFrame(updateMarquee);
@@ -111,11 +117,19 @@
 </svelte:head>
 
 <div
-	class="relative h-screen w-screen overflow-hidden bg-black font-['Funnel_Display'] text-white selection:bg-[#16e16e] selection:text-black"
+	class="relative w-screen font-['Funnel_Display'] selection:bg-[#16e16e] selection:text-black"
+	class:explorables-page={isExplorables}
+	class:h-screen={!isExplorables}
+	class:overflow-hidden={!isExplorables}
+	class:bg-black={!isExplorables}
+	class:text-white={!isExplorables}
 >
-	<OobeBackground visible />
+	{#if !isExplorables}
+		<OobeBackground visible />
+	{/if}
+
 	<!-- LEFT MARQUEE -->
-	{#if browser && localStorage.getItem('loaded') === 'true'}
+	{#if !isExplorables && browser && localStorage.getItem('loaded') === 'true'}
 		<aside
 			class="pointer-events-none fixed bottom-0 left-6 top-0 z-50 hidden w-12 flex-col items-center overflow-hidden border-x border-white/30 bg-black select-none md:flex"
 		>
@@ -136,7 +150,7 @@
 			</div>
 		</aside>
 
-		<!-- RIGHT MARQUEE - FACING INWARD -->
+		<!-- RIGHT MARQUEE -->
 		<aside
 			class="pointer-events-none fixed bottom-0 right-6 top-0 z-50 hidden w-12 flex-col items-center overflow-hidden border-x border-white/30 bg-black select-none md:flex"
 		>
@@ -157,10 +171,35 @@
 			</div>
 		</aside>
 	{/if}
-	<Cursor />
 
-	<!-- PAGE CONTENT WRAPPER -->
-	<div class="relative z-10 h-full w-full px-6 md:px-28">
+	<!-- CUSTOM CURSOR -->
+	{#if !isExplorables}
+		<Cursor />
+	{/if}
+
+	<!-- CONTENT -->
+	<div
+		class="relative z-10 w-full"
+		class:h-full={!isExplorables}
+		class:px-6={!isExplorables}
+		class:md:px-28={!isExplorables}
+	>
 		{@render children()}
 	</div>
 </div>
+
+<style>
+	.explorables-page {
+		width: 100%;
+		min-height: 100vh;
+		height: auto;
+		overflow: visible;
+		background: transparent;
+		color: inherit;
+	}
+
+	.explorables-page,
+	.explorables-page * {
+		cursor: auto !important;
+	}
+</style>

@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Funnel+Display:wght@300..800&display=swap');@import 'tailwindcss';
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Funnel+Display:wght@300..800&display=swap');
+@import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
@@ -24,4 +25,18 @@ main {
 	left: 0;
 	width: 100%;
 	z-index: 9999;
+}
+
+.explorables-page {
+	width: 100%;
+	min-height: 100vh;
+	height: auto;
+	overflow: visible;
+	background: transparent;
+	color: inherit;
+}
+
+.explorables-page,
+.explorables-page * {
+	cursor: auto !important;
 }
