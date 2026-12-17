@@ -83,7 +83,12 @@
 			<a
 				href="/posts/willitend.txt"
 				class="text-[#f2ecce] hover:text-[#16e16e] hover:underline transition-colors"
-				data-cursor="no notes for this one either, pal.">whatdoido?</a
+				data-cursor="mhm. it will.">whatdoido?</a
+			>
+			<a
+				href="/posts/inwhosename.txt"
+				class="text-[#f2ecce] hover:text-[#16e16e] hover:underline transition-colors"
+				data-cursor="why?">In Whose Name?</a
 			>
 		</div>
 		<p class="text-xs text-gray-400 pt-2">btw these may/may not remain .txt files</p>
