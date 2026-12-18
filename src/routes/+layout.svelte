@@ -2,7 +2,7 @@
 	import { browser } from '$app/environment';
 	import './layout.css';
 	import Cursor from '$lib/Cursor.svelte';
-	import OobeBackground from '$lib/components/OobeBackground.svelte';
+	import ColorBends from '$lib/components/ColorBends.svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import inactiveFavicon from '$lib/assets/inactive.svg';
 	import { onMount } from 'svelte';
@@ -10,17 +10,30 @@
 
 	let { children } = $props();
 
-	let isExplorables = $derived(page.url.pathname.replace(/\/+$/, '') === '/explorables');
+	const isRoot = $derived(page.url.pathname === '/');
+	const isHome = $derived(page.url.pathname === '/home');
+	const isMinimalPage = $derived(isRoot);
 
-	let timeout: ReturnType<typeof setTimeout>;
+	const marqueeText = 'MANIK SHARMA • MANIK SHARMA ✦ MANIK SHARMA • '.repeat(16);
+
+	let leftOffset = $state(0);
+	let rightOffset = $state(0);
+	let isResetting = $state(false);
+	let isPaused = $state(false);
+
+	let lastPath = page.url.pathname;
+	let isMounted = false;
+
+	let resetTimeout: ReturnType<typeof setTimeout>;
+	let faviconTimeout: ReturnType<typeof setTimeout>;
 
 	function updateFavicon() {
-		clearTimeout(timeout);
+		clearTimeout(faviconTimeout);
 
 		if (document.visibilityState === 'visible') {
 			document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href = favicon;
 		} else {
-			timeout = setTimeout(() => {
+			faviconTimeout = setTimeout(() => {
 				if (document.visibilityState === 'hidden') {
 					document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href = inactiveFavicon;
 				}
@@ -35,21 +48,10 @@
 		document.addEventListener('visibilitychange', updateFavicon);
 
 		return () => {
-			clearTimeout(timeout);
+			clearTimeout(faviconTimeout);
 			document.removeEventListener('visibilitychange', updateFavicon);
 		};
 	});
-
-	const marqueeText = 'MANIK SHARMA • MANIK SHARMA ✦ MANIK SHARMA • '.repeat(16);
-
-	let leftOffset = $state(0);
-	let rightOffset = $state(0);
-	let isResetting = $state(false);
-	let isPaused = $state(false);
-
-	let lastPath = page.url.pathname;
-	let isMounted = false;
-	let resetTimeout: ReturnType<typeof setTimeout>;
 
 	$effect(() => {
 		const currentPath = page.url.pathname;
@@ -59,8 +61,15 @@
 
 			clearTimeout(resetTimeout);
 
-			isPaused = false;
-			isResetting = true;
+			if (!isMinimalPage) {
+				isPaused = false;
+				isResetting = true;
+			} else {
+				leftOffset = 0;
+				rightOffset = 0;
+				isResetting = false;
+				isPaused = false;
+			}
 		}
 	});
 
@@ -70,7 +79,7 @@
 		let animationFrameId: number;
 
 		function updateMarquee() {
-			if (!isExplorables) {
+			if (!isMinimalPage) {
 				if (isResetting) {
 					leftOffset += 6;
 					rightOffset += 6;
@@ -100,6 +109,7 @@
 		return () => {
 			cancelAnimationFrame(animationFrameId);
 			clearTimeout(resetTimeout);
+			clearTimeout(faviconTimeout);
 		};
 	});
 </script>
@@ -117,19 +127,19 @@
 </svelte:head>
 
 <div
-	class="relative w-screen font-['Funnel_Display'] selection:bg-[#16e16e] selection:text-black"
-	class:explorables-page={isExplorables}
-	class:h-screen={!isExplorables}
-	class:overflow-hidden={!isExplorables}
-	class:bg-black={!isExplorables}
-	class:text-white={!isExplorables}
+	class="relative w-screen min-h-screen bg-black font-['Funnel_Display'] selection:bg-[#16e16e] selection:text-black"
+	class:explorables-page={isMinimalPage}
+	class:h-screen={!isMinimalPage}
+	class:overflow-hidden={!isMinimalPage}
+	class:text-white={!isMinimalPage}
 >
-	{#if !isExplorables}
-		<OobeBackground visible />
-	{/if}
+	{#if !isMinimalPage}
+		<!-- BACKGROUND -->
+		<div class="fixed inset-0 z-0 opacity-40">
+			<ColorBends colors={['#16e16e']} noise={0.2} transparent={false} intensity={2} />
+		</div>
 
-	<!-- LEFT MARQUEE -->
-	{#if !isExplorables && browser && localStorage.getItem('loaded') === 'true'}
+		<!-- LEFT MARQUEE -->
 		<aside
 			class="pointer-events-none fixed bottom-0 left-6 top-0 z-50 hidden w-12 flex-col items-center overflow-hidden border-x border-white/30 bg-black select-none md:flex"
 		>
@@ -170,19 +180,17 @@
 				{/each}
 			</div>
 		</aside>
-	{/if}
 
-	<!-- CUSTOM CURSOR -->
-	{#if !isExplorables}
+		<!-- CUSTOM CURSOR -->
 		<Cursor />
 	{/if}
 
 	<!-- CONTENT -->
 	<div
 		class="relative z-10 w-full"
-		class:h-full={!isExplorables}
-		class:px-6={!isExplorables}
-		class:md:px-28={!isExplorables}
+		class:h-full={!isMinimalPage}
+		class:px-6={!isMinimalPage}
+		class:md:px-28={!isMinimalPage}
 	>
 		{@render children()}
 	</div>
