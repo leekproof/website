@@ -3,8 +3,10 @@
 	import { goto } from '$app/navigation';
 
 	onMount(() => {
+		const isMobile = window.matchMedia('(max-width: 700px)').matches;
+
 		const timer = setTimeout(() => {
-			goto('/home');
+			goto(isMobile ? '/mhome' : '/home');
 		}, 1700);
 
 		return () => clearTimeout(timer);
