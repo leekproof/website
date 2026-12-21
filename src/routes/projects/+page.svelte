@@ -120,6 +120,21 @@
 				target="_blank">link here</a
 			>
 		</p>
+		<p>> i've also done a few courses.</p>
+		<p>
+			> IBM Skillsbuild - AI Literacy <a
+				href="courses/AILiteracy_Badge20261221-20-qwmnb0.pdf"
+				class="text-[#16e16e] hover:underline transition-colors ml-1"
+				target="_blank">cert (pdf) here</a
+			>
+		</p>
+		<p>
+			> IBM Skillsbuild - Data Literacy <a
+				href="courses/DataLiteracy_Badge20261221-20-gzk4a9.pdf"
+				class="text-[#16e16e] hover:underline transition-colors ml-1"
+				target="_blank">cert (pdf) here</a
+			>
+		</p>
 	</div>
 
 	<div class="flex flex-wrap justify-center gap-6 text-sm mt-8 font-['Funnel_Display']">
