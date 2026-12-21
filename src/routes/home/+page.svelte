@@ -152,15 +152,62 @@
 	];
 
 	const song = {
-		title: 'runaway',
-		artist: 'kanye west',
-		track: 'https://open.spotify.com/track/3DK6m7It6Pw857FcQftMds',
-		artistLink: 'https://open.spotify.com/artist/2eZZVwzCJsugkoiKUlMls9',
-		cover: '/runaway.jpg'
+		title: 'loading',
+		artist: 'loading',
+		track: '#',
+		artistLink: '#',
+		cover: '/'
 	};
+
+	type NowPlaying = {
+		playing: boolean;
+		title: string;
+		artist: string;
+		album: string | null;
+		duration: number | null;
+		coverArt: string | null;
+	};
+
+	let liveSong = $state<NowPlaying | null>(null);
+
+	const displayedTitle = $derived(liveSong?.title ?? 'loading');
+	const displayedArtist = $derived(liveSong?.artist ?? 'loading');
+
+	const songTrackUrl = $derived(
+		liveSong
+			? `https://music.youtube.com/search?q=${encodeURIComponent(
+					`${liveSong.title} ${liveSong.artist}`
+				)}`
+			: song.track
+	);
+
+	const songArtistUrl = $derived(
+		liveSong
+			? `https://music.youtube.com/search?q=${encodeURIComponent(liveSong.artist)}`
+			: song.artistLink
+	);
+
+	async function updateSong() {
+		try {
+			const response = await fetch('/api/now-playing');
+
+			if (!response.ok) return;
+
+			const data: NowPlaying = await response.json();
+
+			if (data.title && data.artist) {
+				liveSong = data;
+			}
+		} catch (error) {
+			console.error('Failed to fetch listening status:', error);
+		}
+	}
 
 	onMount(() => {
 		localStorage.setItem('loaded', 'false');
+		void updateSong();
+
+		const songInterval = setInterval(updateSong, 15000);
 		introTimer = setTimeout(() => {
 			loaded = true;
 			window.dispatchEvent(new Event('app:loaded'));
@@ -187,6 +234,7 @@
 			clearTimeout(wheelTimer);
 			clearInterval(quoteInterval);
 			clearInterval(projectInterval);
+			clearInterval(songInterval);
 		};
 	});
 
@@ -354,24 +402,27 @@
 
 	<!-- SONG -->
 	<div class="song-widget">
-		<a
-			class="song-cover-link"
-			href={song.track}
-			target="_blank"
-			rel="noreferrer"
-			aria-label="Listen to Runaway on Spotify"
-			data-cursor="Listen to Runaway on Spotify"
-		>
-			<img class="song-cover" src={song.cover} alt="Runaway cover art" />
-		</a>
+		<div class="song-cover-link">
+			<img
+				class="rounded-xl"
+				src={liveSong?.coverArt ?? ''}
+				alt="Album artwork"
+				onload={() => console.log('COVER LOADED')}
+				onerror={() => console.error('COVER FAILED')}
+			/>
+		</div>
 
 		<div class="song-info">
-			<span class="song-label">goated song:</span>
-			<a class="song-title" href={song.track} target="_blank" rel="noreferrer">
-				{song.title}
+			<span class="song-label">
+				{liveSong?.playing ? 'currently listening to:' : 'last listened to:'}
+			</span>
+
+			<a class="song-title" href={songTrackUrl} target="_blank" rel="noreferrer">
+				{displayedTitle}
 			</a>
-			<a class="song-artist" href={song.artistLink} target="_blank" rel="noreferrer">
-				{song.artist}
+
+			<a class="song-artist" href={songArtistUrl} target="_blank" rel="noreferrer">
+				{displayedArtist}
 			</a>
 		</div>
 	</div>
@@ -774,7 +825,7 @@
 	.song-widget {
 		position: absolute;
 		z-index: 10;
-		bottom: 4.5%;
+		bottom: 2%;
 		left: 3.5%;
 		display: flex;
 		align-items: center;
@@ -786,12 +837,11 @@
 	}
 
 	.song-cover-link {
-		width: 45px;
-		height: 45px;
+		width: 80px;
+		height: 80px;
 		flex-shrink: 0;
 		display: block;
 		overflow: hidden;
-		background: linear-gradient(135deg, var(--green), var(--teal), var(--pink));
 	}
 
 	.song-cover {
@@ -1334,5 +1384,16 @@
 			color: var(--pink);
 			background: var(--pink);
 		}
+	}
+
+	.song-cover-link {
+		overflow: hidden;
+	}
+
+	.song-cover-link img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
 	}
 </style>
