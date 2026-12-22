@@ -152,8 +152,8 @@
 	];
 
 	const song = {
-		title: 'loading',
-		artist: 'loading',
+		title: '',
+		artist: '',
 		track: '#',
 		artistLink: '#',
 		cover: '/'
@@ -170,8 +170,8 @@
 
 	let liveSong = $state<NowPlaying | null>(null);
 
-	const displayedTitle = $derived(liveSong?.title ?? 'loading');
-	const displayedArtist = $derived(liveSong?.artist ?? 'loading');
+	const displayedTitle = $derived(liveSong?.title ?? '');
+	const displayedArtist = $derived(liveSong?.artist ?? '');
 
 	const songTrackUrl = $derived(
 		liveSong
@@ -401,21 +401,19 @@
 	</div>
 
 	<!-- SONG -->
-	<div class="song-widget">
-		<div class="song-cover-link">
-			<img
-				class="rounded-xl"
-				src={liveSong?.coverArt ?? ''}
-				alt="Album artwork"
-				onload={() => console.log('COVER LOADED')}
-				onerror={() => console.error('COVER FAILED')}
-			/>
-		</div>
+	<div class="song-widget" class:no-cover={!liveSong?.playing || !liveSong?.coverArt}>
+		{#if liveSong?.playing && liveSong.coverArt}
+			<div class="song-cover-link">
+				<img class="rounded-xl" src={liveSong.coverArt} alt="Album artwork" />
+			</div>
+		{/if}
 
 		<div class="song-info">
-			<span class="song-label">
-				{liveSong?.playing ? 'currently listening to:' : 'last listened to:'}
-			</span>
+			{#if liveSong?.playing && liveSong.coverArt}
+				<span class="song-label">currently listening to:</span>
+			{:else}
+				<span class="song-label">nothing's playing rn</span>
+			{/if}
 
 			<a class="song-title" href={songTrackUrl} target="_blank" rel="noreferrer">
 				{displayedTitle}
@@ -834,6 +832,10 @@
 			opacity 350ms ease,
 			transform 500ms ease,
 			visibility 350ms;
+	}
+
+	.song-widget.no-cover {
+		bottom: 4%;
 	}
 
 	.song-cover-link {
