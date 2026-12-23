@@ -411,17 +411,17 @@
 		<div class="song-info">
 			{#if liveSong?.playing && liveSong.coverArt}
 				<span class="song-label">currently listening to:</span>
+
+				<a class="song-title" href={songTrackUrl} target="_blank" rel="noreferrer">
+					{displayedTitle}
+				</a>
+
+				<a class="song-artist" href={songArtistUrl} target="_blank" rel="noreferrer">
+					{displayedArtist}
+				</a>
 			{:else}
 				<span class="song-label">nothing's playing rn</span>
 			{/if}
-
-			<a class="song-title" href={songTrackUrl} target="_blank" rel="noreferrer">
-				{displayedTitle}
-			</a>
-
-			<a class="song-artist" href={songArtistUrl} target="_blank" rel="noreferrer">
-				{displayedArtist}
-			</a>
 		</div>
 	</div>
 
