@@ -401,7 +401,7 @@
 	</div>
 
 	<!-- SONG -->
-	<div class="song-widget" class:no-cover={!liveSong?.playing || !liveSong?.coverArt}>
+	<div class="song-widget" class:no-cover={!liveSong?.coverArt}>
 		{#if liveSong?.playing && liveSong.coverArt}
 			<div class="song-cover-link">
 				<img class="rounded-xl" src={liveSong.coverArt} alt="Album artwork" />
@@ -409,7 +409,7 @@
 		{/if}
 
 		<div class="song-info">
-			{#if liveSong?.playing && liveSong.coverArt}
+			{#if liveSong?.playing}
 				<span class="song-label">currently listening to:</span>
 
 				<a class="song-title" href={songTrackUrl} target="_blank" rel="noreferrer">
@@ -424,7 +424,6 @@
 			{/if}
 		</div>
 	</div>
-
 	<!-- BOTTOM QUOTE -->
 	<div class="bottom-quote">
 		{#key quote}
