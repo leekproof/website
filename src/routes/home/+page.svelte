@@ -80,16 +80,16 @@
 			]
 		},
 		{
-			title: 'tool-llm (MODEL X)',
+			title: 'serverit',
 			description:
-				"An attempt to build a useful little AI system on a zero budget. Doesn't work very well yet, but it is a start.",
-			image: '/projects/tool-llm.png',
-			href: 'https://github.com/leekproof/tool-llm',
+				'A lightweight command-line tool to serve files and directories over HTTP. Choose between local access, LAN access, or public access through a Cloudflare Quick Tunnel.',
+			image: '/projects/serverit.png',
+			href: 'https://github.com/leekproof/serverit',
 			color: palette.green,
 			topics: [
-				{ label: 'AI', color: palette.pink },
-				{ label: 'LLMs', color: palette.teal },
-				{ label: 'Experiment', color: palette.green },
+				{ label: 'PyPI', color: palette.pink },
+				{ label: 'Command-line tool', color: palette.teal },
+				{ label: 'HTTP Server', color: palette.green },
 				{ label: 'Python', color: palette.green }
 			]
 		}
@@ -514,10 +514,18 @@
 	<!-- IMAGE CLICK / DRAG SURFACE -->
 	<div
 		class="drag-surface"
+		role="button"
+		tabindex="0"
 		onpointerdown={startDrag}
 		onpointerup={endDrag}
 		onpointercancel={endDrag}
 		onclick={handleImageClick}
+		onkeydown={(event) => {
+			if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				handleImageClick();
+			}
+		}}
 		aria-label={`Open ${currentProject.title}; drag to browse projects`}
 	></div>
 </main>
