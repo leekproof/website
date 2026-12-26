@@ -1,3 +1,18 @@
+# Allow search engines
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# Block other crawlers by default
 User-agent: *
 Disallow: /
-Allow: /llms.txt
+
+Sitemap: https://maniksharma.xyz/sitemap.xml

@@ -1,0 +1,29 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+    <url>
+        <loc>https://maniksharma.xyz/</loc>
+    </url>
+
+    <url>
+        <loc>https://maniksharma.xyz/about</loc>
+    </url>
+
+    <url>
+        <loc>https://maniksharma.xyz/projects</loc>
+    </url>
+
+    <url>
+        <loc>https://maniksharma.xyz/blog</loc>
+    </url>
+
+    <url>
+        <loc>https://maniksharma.xyz/misc</loc>
+    </url>
+
+    <url>
+        <loc>https://maniksharma.xyz/webrings</loc>
+    </url>
+
+</urlset>
