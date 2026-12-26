@@ -1,3 +1,4 @@
+
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import './layout.css';
@@ -42,11 +43,13 @@
 	let isResetting = $state(false);
 	let isPaused = $state(false);
 
-	let resetSpeed = 0;
-
 	const NORMAL_SPEED = 0.6;
-	const RESET_ACCELERATION = 0.05;
 	const MAX_RESET_SPEED = 35;
+	const RESET_RAMP_RATIO = 0.2;
+
+	let resetSpeed = NORMAL_SPEED;
+	let resetRampDuration = 0;
+	let resetElapsed = 0;
 
 	let pageEnteredAt = Date.now();
 
@@ -64,7 +67,8 @@
 		} else {
 			faviconTimeout = setTimeout(() => {
 				if (document.visibilityState === 'hidden') {
-					document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href = inactiveFavicon;
+					document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href =
+						inactiveFavicon;
 				}
 			}, 500);
 		}
@@ -97,14 +101,18 @@
 				isPaused = false;
 				isResetting = true;
 
-				// Longer time on previous page = faster initial rewind.
-				resetSpeed = Math.min(NORMAL_SPEED + (timeSpent / 1000) * 0.12, MAX_RESET_SPEED);
+				resetSpeed = NORMAL_SPEED;
+				resetElapsed = 0;
+				resetRampDuration = (timeSpent / 1000) * RESET_RAMP_RATIO;
 			} else {
 				leftOffset = 0;
 				rightOffset = 0;
 				isResetting = false;
 				isPaused = false;
-				resetSpeed = 0;
+
+				resetSpeed = NORMAL_SPEED;
+				resetElapsed = 0;
+				resetRampDuration = 0;
 			}
 		}
 	});
@@ -114,14 +122,29 @@
 		pageEnteredAt = Date.now();
 
 		let animationFrameId: number;
+		let lastFrame = 0;
 
-		function updateMarquee() {
+		function updateMarquee(now: number) {
+			const deltaTime = lastFrame
+				? Math.min((now - lastFrame) / 1000, 0.05)
+				: 0;
+
+			lastFrame = now;
+
 			if (!isMinimalPage) {
 				if (isResetting) {
-					resetSpeed = Math.min(resetSpeed + RESET_ACCELERATION, MAX_RESET_SPEED);
+					resetElapsed += deltaTime;
 
-					leftOffset += resetSpeed;
-					rightOffset += resetSpeed;
+					const progress =
+						resetRampDuration > 0
+							? Math.min(resetElapsed / resetRampDuration, 1)
+							: 1;
+
+					resetSpeed =
+						NORMAL_SPEED + (MAX_RESET_SPEED - NORMAL_SPEED) * progress;
+
+					leftOffset += resetSpeed * deltaTime * 60;
+					rightOffset += resetSpeed * deltaTime * 60;
 
 					if (leftOffset >= 0 && rightOffset >= 0) {
 						leftOffset = 0;
@@ -129,7 +152,7 @@
 
 						isResetting = false;
 						isPaused = true;
-						resetSpeed = 0;
+						resetSpeed = NORMAL_SPEED;
 
 						resetTimeout = setTimeout(() => {
 							isPaused = false;
@@ -153,6 +176,7 @@
 		};
 	});
 </script>
+
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
