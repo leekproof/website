@@ -170,6 +170,8 @@
 	};
 
 	let liveSong = $state<NowPlaying | null>(null);
+	let songLoading = $state(true);
+	let songLoadingTimer: ReturnType<typeof setTimeout>;
 
 	const displayedTitle = $derived(liveSong?.title ?? '');
 	const displayedArtist = $derived(liveSong?.artist ?? '');
@@ -198,6 +200,8 @@
 
 			if (data.title && data.artist) {
 				liveSong = data;
+				songLoading = false;
+				clearTimeout(songLoadingTimer);
 			}
 		} catch (error) {
 			console.error('Failed to fetch listening status:', error);
@@ -206,6 +210,11 @@
 
 	onMount(() => {
 		localStorage.setItem('loaded', 'false');
+
+		songLoadingTimer = setTimeout(() => {
+			songLoading = false;
+		}, 7500);
+
 		void updateSong();
 
 		const songInterval = setInterval(updateSong, 15000);
@@ -236,6 +245,7 @@
 			clearInterval(quoteInterval);
 			clearInterval(projectInterval);
 			clearInterval(songInterval);
+			clearTimeout(songLoadingTimer);
 		};
 	});
 
@@ -413,7 +423,7 @@
 		<div class="song-info">
 			{#if liveSong}
 				<span class="song-label">
-					{liveSong.status ?? (liveSong.playing ? 'listening to' : 'last listened to')}
+					{liveSong.status ?? (liveSong.playing ? 'currently listening to' : 'last listened to')}
 				</span>
 
 				<a class="song-title" href={songTrackUrl} target="_blank" rel="noreferrer">
@@ -423,8 +433,10 @@
 				<a class="song-artist" href={songArtistUrl} target="_blank" rel="noreferrer">
 					{displayedArtist}
 				</a>
+			{:else if songLoading}
+				<span class="song-label">loading...</span>
 			{:else}
-				<span class="song-label">nothing's playing rn</span>
+				<span class="song-label">couldn't load song</span>
 			{/if}
 		</div>
 	</div>
