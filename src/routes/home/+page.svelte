@@ -436,7 +436,7 @@
 			{:else if songLoading}
 				<span class="song-label">loading...</span>
 			{:else}
-				<span class="song-label">couldn't load song</span>
+				<span class="song-label">nothings playing rn</span>
 			{/if}
 		</div>
 	</div>
