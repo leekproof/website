@@ -1,4 +1,3 @@
-
 <script lang="ts">
 	import { browser } from '$app/environment';
 	import './layout.css';
@@ -24,15 +23,15 @@
 
 	const marqueeText = $derived.by(() => {
 		if (isAbout) {
-			return 'ABOUT ME • ABOUT ME ✦ ABOUT ME • '.repeat(16);
+			return 'ABOUT ME • MANIK SHARMA ✦ ABOUT ME • '.repeat(16);
 		} else if (isProjects) {
-			return 'PROJECTS • PROJECTS ✦ PROJECTS • '.repeat(16);
+			return 'PROJECTS • MANIK SHARMA ✦ PROJECTS • '.repeat(16);
 		} else if (isBlog) {
-			return 'BLOG • BLOG ✦ BLOG • '.repeat(16);
+			return 'BLOG • MANIK SHARMA ✦ BLOG • '.repeat(16);
 		} else if (isSilly) {
-			return 'WEBRINGS • WEBRINGS ✦ WEBRINGS • '.repeat(16);
+			return 'WEBRINGS • MANIK SHARMA ✦ WEBRINGS • '.repeat(16);
 		} else if (isMisc) {
-			return 'MISCELLANEOUS • MISCELLANEOUS ✦ MISCELLANEOUS • '.repeat(16);
+			return 'MISCELLANEOUS • MANIK SHARMA ✦ MISCELLANEOUS • '.repeat(16);
 		}
 
 		return 'MANIK SHARMA • MANIK SHARMA ✦ MANIK SHARMA • '.repeat(16);
@@ -67,8 +66,7 @@
 		} else {
 			faviconTimeout = setTimeout(() => {
 				if (document.visibilityState === 'hidden') {
-					document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href =
-						inactiveFavicon;
+					document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href = inactiveFavicon;
 				}
 			}, 500);
 		}
@@ -125,9 +123,7 @@
 		let lastFrame = 0;
 
 		function updateMarquee(now: number) {
-			const deltaTime = lastFrame
-				? Math.min((now - lastFrame) / 1000, 0.05)
-				: 0;
+			const deltaTime = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0;
 
 			lastFrame = now;
 
@@ -136,12 +132,9 @@
 					resetElapsed += deltaTime;
 
 					const progress =
-						resetRampDuration > 0
-							? Math.min(resetElapsed / resetRampDuration, 1)
-							: 1;
+						resetRampDuration > 0 ? Math.min(resetElapsed / resetRampDuration, 1) : 1;
 
-					resetSpeed =
-						NORMAL_SPEED + (MAX_RESET_SPEED - NORMAL_SPEED) * progress;
+					resetSpeed = NORMAL_SPEED + (MAX_RESET_SPEED - NORMAL_SPEED) * progress;
 
 					leftOffset += resetSpeed * deltaTime * 60;
 					rightOffset += resetSpeed * deltaTime * 60;
@@ -176,7 +169,6 @@
 		};
 	});
 </script>
-
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
