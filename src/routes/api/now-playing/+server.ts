@@ -2,7 +2,12 @@
 import { json } from '@sveltejs/kit';
 
 const USERNAME = 'leekproof';
-const API_URL = `https://sonosphere.fm/api/user/nowplaying?name=${USERNAME}`;
+
+const SONOSPHERE_URL =
+	`https://sonosphere.fm/api/user/nowplaying?name=${USERNAME}`;
+
+const LISTENBRAINZ_URL =
+	`https://api.listenbrainz.org/1/user/${USERNAME}/playing-now`;
 
 type TrackResponse = {
 	playing: boolean;
@@ -15,66 +20,124 @@ type TrackResponse = {
 
 let lastSuccessfulTrack: TrackResponse | null = null;
 
+const emptyTrack: TrackResponse = {
+	playing: false,
+	title: null,
+	artist: null,
+	album: null,
+	duration: null,
+	coverArt: null
+};
+
 function unavailable() {
-	return json(
-		lastSuccessfulTrack ?? {
-			playing: false,
-			title: null,
-			artist: null,
-			album: null,
-			duration: null,
-			coverArt: null
+	return json(lastSuccessfulTrack ?? emptyTrack);
+}
+
+function saveTrack(track: TrackResponse) {
+	if (track.title && track.artist) {
+		lastSuccessfulTrack = track;
+		return json(track);
+	}
+
+	return null;
+}
+
+async function fetchSonosphere(): Promise<TrackResponse | null> {
+	const response = await fetch(SONOSPHERE_URL, {
+		signal: AbortSignal.timeout(10000),
+		headers: {
+			Accept: 'application/json'
 		}
-	);
+	});
+
+	if (!response.ok) {
+		throw new Error(`Sonosphere returned ${response.status}`);
+	}
+
+	const data = await response.json();
+
+	if (data.t === 'nowplaying' && data.nowPlaying) {
+		const track = data.nowPlaying;
+
+		return {
+			playing: true,
+			title: track.title ?? null,
+			artist: track.artist ?? null,
+			album: track.album ?? null,
+			duration: track.duration != null
+				? track.duration * 1000
+				: null,
+			coverArt: track.imageUrl ?? null
+		};
+	}
+
+	return null;
+}
+
+async function fetchListenBrainz(): Promise<TrackResponse | null> {
+	const response = await fetch(LISTENBRAINZ_URL, {
+		signal: AbortSignal.timeout(10000),
+		headers: {
+			Accept: 'application/json'
+		}
+	});
+
+	if (!response.ok) {
+		throw new Error(`ListenBrainz returned ${response.status}`);
+	}
+
+	const data = await response.json();
+	const track = data.payload?.listens?.[0]?.track_metadata;
+
+	if (!track) return null;
+
+	const additional = track.additional_info ?? {};
+
+	return {
+		playing: true,
+		title: track.track_name ?? null,
+		artist: track.artist_name ?? null,
+		album: additional.release_name ?? null,
+		duration: additional.duration_ms ?? null,
+		coverArt: additional.art?.[0]?.['#text'] ?? null
+	};
 }
 
 export async function GET() {
+	// Try Sonosphere first
 	try {
-		const response = await fetch(API_URL, {
-			signal: AbortSignal.timeout(15000),
-			headers: {
-				Accept: 'application/json'
-			}
-		});
+		const track = await fetchSonosphere();
 
-		if (!response.ok) {
-			throw new Error(`Sonosphere returned ${response.status}`);
-		}
-
-		const data = await response.json();
-
-		// Currently playing
-		if (data.t === 'nowplaying' && data.nowPlaying) {
-			const track = data.nowPlaying;
-
-			const result: TrackResponse = {
-				playing: true,
-				title: track.title ?? null,
-				artist: track.artist ?? null,
-				album: track.album ?? null,
-				duration: track.duration != null
-					? track.duration * 1000
-					: null,
-				coverArt: track.imageUrl ?? null
-			};
-
-			if (result.title && result.artist) {
-				lastSuccessfulTrack = result;
-				return json(result);
-			}
-		}
-
-		// Nothing playing: retain the last successful track
-		if (lastSuccessfulTrack) {
+		if (track) {
+			const result = saveTrack(track);
+			if (result) return result;
+		} else if (lastSuccessfulTrack) {
 			return json({
 				...lastSuccessfulTrack,
 				playing: false
 			});
 		}
-
-		return unavailable();
 	} catch (error) {
-		console.error('Sonosphere unavailable:', error);
-		return unavailable();
+		console.warn(
+			'Sonosphere unavailable:',
+			error instanceof Error ? error.message : error
+		);
 	}
+
+	// Fall back to ListenBrainz
+	try {
+		const track = await fetchListenBrainz();
+
+		if (track) {
+			const result = saveTrack(track);
+			if (result) return result;
+		}
+	} catch (error) {
+		console.warn(
+			'ListenBrainz unavailable:',
+			error instanceof Error ? error.message : error
+		);
+	}
+
+	return unavailable();
 }
