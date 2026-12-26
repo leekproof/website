@@ -11,6 +11,7 @@ const LISTENBRAINZ_URL =
 
 type TrackResponse = {
 	playing: boolean;
+	status: string | null;
 	title: string | null;
 	artist: string | null;
 	album: string | null;
@@ -22,6 +23,7 @@ let lastSuccessfulTrack: TrackResponse | null = null;
 
 const emptyTrack: TrackResponse = {
 	playing: false,
+	status: null,
 	title: null,
 	artist: null,
 	album: null,
@@ -61,6 +63,7 @@ async function fetchSonosphere(): Promise<TrackResponse | null> {
 
 		return {
 			playing: true,
+			status: null,
 			title: track.title ?? null,
 			artist: track.artist ?? null,
 			album: track.album ?? null,
@@ -87,14 +90,17 @@ async function fetchListenBrainz(): Promise<TrackResponse | null> {
 	}
 
 	const data = await response.json();
-	const track = data.payload?.listens?.[0]?.track_metadata;
+	const payload = data.payload;
+	const track = payload?.listens?.[0]?.track_metadata;
 
 	if (!track) return null;
 
+	const playing = payload?.playing_now === true;
 	const additional = track.additional_info ?? {};
 
 	return {
-		playing: true,
+		playing,
+		status: playing ? null : 'last listened to',
 		title: track.track_name ?? null,
 		artist: track.artist_name ?? null,
 		album: additional.release_name ?? null,
@@ -114,7 +120,8 @@ export async function GET() {
 		} else if (lastSuccessfulTrack) {
 			return json({
 				...lastSuccessfulTrack,
-				playing: false
+				playing: false,
+				status: 'last listened to'
 			});
 		}
 	} catch (error) {

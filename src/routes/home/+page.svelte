@@ -161,6 +161,7 @@
 
 	type NowPlaying = {
 		playing: boolean;
+		status: string | null;
 		title: string;
 		artist: string;
 		album: string | null;
@@ -401,16 +402,19 @@
 	</div>
 
 	<!-- SONG -->
+	<!-- SONG -->
 	<div class="song-widget" class:no-cover={!liveSong?.coverArt}>
-		{#if liveSong?.playing && liveSong.coverArt}
+		{#if liveSong?.coverArt}
 			<div class="song-cover-link">
 				<img class="rounded-xl" src={liveSong.coverArt} alt="Album artwork" />
 			</div>
 		{/if}
 
 		<div class="song-info">
-			{#if liveSong?.playing}
-				<span class="song-label">currently listening to:</span>
+			{#if liveSong}
+				<span class="song-label">
+					{liveSong.status ?? (liveSong.playing ? 'listening to' : 'last listened to')}
+				</span>
 
 				<a class="song-title" href={songTrackUrl} target="_blank" rel="noreferrer">
 					{displayedTitle}
