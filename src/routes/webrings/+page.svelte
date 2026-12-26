@@ -136,6 +136,8 @@
 				frameborder="0"
 			></iframe>
 
+			i am <a href="https://plasma.nekoweb.org" target="_blank">plasma</a>
+
 			<div class="flex items-center gap-3 text-sm">
 				<a
 					class="text-[#16e16e] hover:underline transition-colors px-2"
