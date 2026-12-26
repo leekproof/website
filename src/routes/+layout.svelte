@@ -12,14 +12,43 @@
 
 	const isRoot = $derived(page.url.pathname === '/');
 	const isHome = $derived(page.url.pathname === '/home');
+
+	const isAbout = $derived(page.url.pathname === '/about');
+	const isProjects = $derived(page.url.pathname === '/projects');
+	const isBlog = $derived(page.url.pathname === '/blog');
+	const isSilly = $derived(page.url.pathname === '/webrings');
+	const isMisc = $derived(page.url.pathname === '/misc');
+
 	const isMinimalPage = $derived(isRoot);
 
-	const marqueeText = 'MANIK SHARMA • MANIK SHARMA ✦ MANIK SHARMA • '.repeat(16);
+	const marqueeText = $derived.by(() => {
+		if (isAbout) {
+			return 'ABOUT ME • ABOUT ME ✦ ABOUT ME • '.repeat(16);
+		} else if (isProjects) {
+			return 'PROJECTS • PROJECTS ✦ PROJECTS • '.repeat(16);
+		} else if (isBlog) {
+			return 'BLOG • BLOG ✦ BLOG • '.repeat(16);
+		} else if (isSilly) {
+			return 'WEBRINGS • WEBRINGS ✦ WEBRINGS • '.repeat(16);
+		} else if (isMisc) {
+			return 'MISCELLANEOUS • MISCELLANEOUS ✦ MISCELLANEOUS • '.repeat(16);
+		}
+
+		return 'MANIK SHARMA • MANIK SHARMA ✦ MANIK SHARMA • '.repeat(16);
+	});
 
 	let leftOffset = $state(0);
 	let rightOffset = $state(0);
 	let isResetting = $state(false);
 	let isPaused = $state(false);
+
+	let resetSpeed = 0;
+
+	const NORMAL_SPEED = 0.6;
+	const RESET_ACCELERATION = 0.05;
+	const MAX_RESET_SPEED = 35;
+
+	let pageEnteredAt = Date.now();
 
 	let lastPath = page.url.pathname;
 	let isMounted = false;
@@ -57,32 +86,42 @@
 		const currentPath = page.url.pathname;
 
 		if (isMounted && currentPath !== lastPath) {
+			const timeSpent = Date.now() - pageEnteredAt;
+
 			lastPath = currentPath;
+			pageEnteredAt = Date.now();
 
 			clearTimeout(resetTimeout);
 
 			if (!isMinimalPage) {
 				isPaused = false;
 				isResetting = true;
+
+				// Longer time on previous page = faster initial rewind.
+				resetSpeed = Math.min(NORMAL_SPEED + (timeSpent / 1000) * 0.12, MAX_RESET_SPEED);
 			} else {
 				leftOffset = 0;
 				rightOffset = 0;
 				isResetting = false;
 				isPaused = false;
+				resetSpeed = 0;
 			}
 		}
 	});
 
 	onMount(() => {
 		isMounted = true;
+		pageEnteredAt = Date.now();
 
 		let animationFrameId: number;
 
 		function updateMarquee() {
 			if (!isMinimalPage) {
 				if (isResetting) {
-					leftOffset += 6;
-					rightOffset += 6;
+					resetSpeed = Math.min(resetSpeed + RESET_ACCELERATION, MAX_RESET_SPEED);
+
+					leftOffset += resetSpeed;
+					rightOffset += resetSpeed;
 
 					if (leftOffset >= 0 && rightOffset >= 0) {
 						leftOffset = 0;
@@ -90,14 +129,15 @@
 
 						isResetting = false;
 						isPaused = true;
+						resetSpeed = 0;
 
 						resetTimeout = setTimeout(() => {
 							isPaused = false;
 						}, 250);
 					}
 				} else if (!isPaused) {
-					leftOffset -= 0.6;
-					rightOffset -= 0.6;
+					leftOffset -= NORMAL_SPEED;
+					rightOffset -= NORMAL_SPEED;
 				}
 			}
 
