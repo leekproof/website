@@ -20,7 +20,7 @@
 
 <main>
 	<div class="intro-ring"></div>
-	<img src="/logotype.png" alt="Manik Sharma" />
+	<img src="/load.png" alt="Manik Sharma" />
 </main>
 
 <style>
@@ -35,21 +35,21 @@
 
 	img {
 		width: min(32vw, 220px);
-		max-height: 100px;
+		max-height: 500px;
 		object-fit: contain;
 		z-index: 2;
-		animation: logo-arrive 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+		animation: logo-arrive 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 	}
 
 	.intro-ring {
 		position: absolute;
-		width: 180px;
-		height: 180px;
+		width: 540px;
+		height: 540px;
 		border-radius: 50%;
-		border: 2px solid rgba(22, 225, 110, 0.12);
+		border: 3px solid rgba(22, 225, 110, 0.12);
 		border-top-color: #16e16e;
 		border-right-color: #16e16e;
-		animation: ring-spin 1.2s ease-in-out forwards;
+		animation: ring-spin 2s ease-in-out forwards;
 	}
 
 	@keyframes ring-spin {

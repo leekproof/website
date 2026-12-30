@@ -391,7 +391,7 @@
 
 	<!-- LOGO -->
 	<a class="logo" href="/" aria-label="Home" data-cursor="My Logotype!!!">
-		<img src="/logotype.png" alt="Manik Sharma" />
+		<img class="logo-default" src="/hover.png" alt="Manik Sharma" />
 	</a>
 
 	<!-- NAVIGATION -->
@@ -660,7 +660,7 @@
 		top: 0%;
 		left: 0%;
 		width: 5%;
-		max-width: 190px;
+		max-width: 250px;
 		min-width: 100px;
 		display: block;
 		opacity: 0;
