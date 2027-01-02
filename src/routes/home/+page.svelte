@@ -143,6 +143,7 @@
 
 	const socials = [
 		{ label: 'github', href: 'https://github.com/leekproof' },
+		{ label: 'bluesky', href: 'https://bsky.app/profile/maniksharma.xyz' },
 		{ label: 'youtube', href: 'https://youtube.com/@leekproof' },
 		{ label: 'instagram', href: 'https://instagram.com/leek.proof' },
 		{ label: 'email', href: 'mailto:headhoncho@maniksharma.xyz' },
